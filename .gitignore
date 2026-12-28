@@ -1,0 +1,7 @@
+# Artefactos de compilación de Cargo.
+/target/
+
+# Ejecutables y archivos temporales de la actualización local.
+/temporizador.exe
+/temporizador-*.exe
+/temporizador-*.tmp
