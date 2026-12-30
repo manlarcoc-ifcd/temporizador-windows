@@ -1,14 +1,15 @@
 TEMPORIZADOR DE AVISOS PARA WINDOWS
 ==================================
 
-Aplicación de escritorio escrita en Rust. Muestra un mensaje cada cierto
-número de minutos, hasta que canceles el temporizador o cierres la aplicación.
+Aplicación local de recordatorios generales para Windows 10 y 11.
+Muestra un mensaje cada cierto número de minutos, hasta que canceles
+el temporizador o cierres la aplicación.
 
 USO
 ---
 1. Si ya tienes temporizador.exe, ábrelo con doble clic. No necesitas
    instalar Rust para usar el ejecutable. Si clonaste el repositorio,
-   sigue primero las instrucciones de compilación de este manual.
+   sigue primero las instrucciones de compilación de README.md.
 2. Escribe un único número entero entre 1 y 100 000 en el campo de minutos.
 3. Escribe el mensaje que quieres ver y pulsa Iniciar.
 
@@ -31,50 +32,45 @@ CAMBIAR O DETENER EL TEMPORIZADOR
 - Cerrar (en el aviso): oculta ese aviso y el temporizador sigue en marcha.
 - Cancelar: detiene la repetición y cierra el aviso si está visible.
 
-COMPILAR DESDE EL CÓDIGO FUENTE
-------------------------------
-Necesitas Rust y Cargo configurados para compilar en Windows. Abre
-PowerShell en la carpeta del proyecto y ejecuta:
+SUSPENSIÓN E HIBERNACIÓN
+-----------------------
+Requisito aprobado:
+el tiempo con el equipo suspendido o hibernado debe contar. Al volver,
+si venció el intervalo, debe mostrarse un único aviso y conservarse la
+frecuencia original, sin acumular los avisos que no pudieron mostrarse.
 
-    powershell.exe -NoProfile -File .\actualizar-ejecutable.ps1
+Ejemplo: intervalo de cinco minutos; suspendes después de dos minutos
+y vuelves veinte minutos después. Corresponde un aviso al reanudar y
+el siguiente tres minutos después.
 
-El comando ejecuta las pruebas unitarias, compila en modo release y
-actualiza el temporizador.exe de esta carpeta solo si ambas tareas pasan.
-Si el ejecutable está abierto y Windows no permite reemplazarlo, ciérralo
-y vuelve a ejecutar el comando. Para compilar y abrir solo la copia de Cargo:
+Se comprobaron dos suspensiones S3 reales en Windows 10 IoT Enterprise
+LTSC de 64 bits, compilación 19044: antes de vencer el intervalo y después
+de varios vencimientos. También funcionaron la edición y la cancelación
+al volver. La hibernación sigue pendiente porque está desactivada en el
+equipo probado; estos resultados no certifican otros modos o equipos.
+La prueba de interfaz existente no ejecuta esos ensayos adicionales.
 
-    cargo build --release --locked
-    .\target\release\temporizador.exe
+ALCANCE Y LÍMITES
+----------------
+- Cada instancia mantiene una sesión. Cancelar permite iniciar otra.
+- Cerrar la aplicación termina la sesión. Al abrir de nuevo hay que
+  introducir el intervalo y el mensaje; no se guardan ajustes ni historial.
+- Los avisos requieren la aplicación abierta y el equipo activo.
+- El mensaje queda visible en el escritorio; no es un canal privado.
+- No incluye cuentas, sincronización ni servicios externos.
+- No está destinado a usos críticos que exijan avisos puntuales garantizados.
 
-Cargo genera el nuevo ejecutable en target\release. El temporizador.exe
-que está en la raíz del proyecto no se reemplaza automáticamente.
+COMPILACIÓN, PRUEBAS Y MANTENIMIENTO
+---------------------------------
+README.md contiene los requisitos, los comandos vigentes para compilar
+y comprobar el programa, y los enlaces a la documentación técnica.
+Si Windows impide actualizar un ejecutable abierto, ciérralo antes
+de volver a ejecutar el procedimiento indicado allí.
 
-PRUEBAS Y ESTRUCTURA DEL CÓDIGO
-------------------------------
-    cargo test --locked                  # Todas las pruebas unitarias (22 en Windows)
-    cargo test --locked controlador::    # Pruebas del controlador (10)
-    cargo test --locked interfaz::pruebas # Pruebas del reintento de la etiqueta (2)
-    cargo fmt --check                    # Comprobar el formato
-    cargo clippy --locked --all-targets  # Analizar el código
+La revisión ejecutó pruebas de interfaz, suspensión S3 y consumo en el
+entorno Windows 10 indicado. Para Windows 11 se conserva el reporte de
+pruebas del usuario. Los resultados, la incidencia de preparación del
+ensayo prolongado y los escenarios pendientes están en task.md.
 
-El proyecto sigue el patrón MVC (Modelo, Vista y Controlador):
-
-- src\temporizador.rs: modelo. Valida los datos y programa los avisos.
-- src\interfaz.rs: vista. Muestra las ventanas y los controles de Windows.
-- src\controlador.rs: controlador. Procesa las acciones y le indica a la
-  vista qué debe mostrar.
-
-Las pruebas unitarias están junto al código que comprueban, en los
-módulos pruebas. Simulan el paso del tiempo y la respuesta a fallos
-de escritura, sin esperar minutos reales ni abrir ventanas.
-
-Para comprobar la interfaz, compila primero el ejecutable de release y
-ejecuta este comando desde una sesión de escritorio de Windows:
-
-    powershell.exe -NoProfile -File .\tests\interfaz_windows.ps1
-
-La prueba abre el temporizador y una ventana de referencia, espera un
-minuto real y verifica la cuenta regresiva, la edición, el aviso por
-encima de otra ventana con el temporizador minimizado, la cancelación
-y el cierre. Si falla el aviso, el script distingue entre un adelanto,
-una restauración de la ventana principal y un aviso que no apareció.
+spec.md define los requisitos y conserva las decisiones y sus motivos.
+AGENTS.md contiene las reglas para los agentes que mantengan el proyecto.
